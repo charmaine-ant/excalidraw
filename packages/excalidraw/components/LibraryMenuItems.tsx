@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -85,6 +86,19 @@ export default function LibraryMenuItems({
       libraryContainerRef.current?.scrollTo(0, scrollPosition);
     }
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Read scrollTop synchronously during render (before DOM update) so we can
+  // restore it if the structural change caused by pendingElements resets it.
+  const scrollTopBeforeUpdate = useRef<number>(0);
+  if (libraryContainerRef.current) {
+    scrollTopBeforeUpdate.current = libraryContainerRef.current.scrollTop;
+  }
+  useLayoutEffect(() => {
+    const el = libraryContainerRef.current;
+    if (el && el.scrollTop === 0 && scrollTopBeforeUpdate.current > 0) {
+      el.scrollTop = scrollTopBeforeUpdate.current;
+    }
+  }, [pendingElements]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const { svgCache } = useLibraryCache();
   const [lastSelectedItem, setLastSelectedItem] = useState<
