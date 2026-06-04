@@ -5217,6 +5217,13 @@ class App extends React.Component<AppProps, AppState> {
       this.onImageToolbarButtonClick();
     }
 
+    if (
+      this.state.activeTool.type === "laser" &&
+      nextActiveTool.type !== "laser"
+    ) {
+      this.laserTrails.endPath();
+    }
+
     this.setState((prevState) => {
       const commonResets = {
         snapLines: prevState.snapLines.length ? [] : prevState.snapLines,
