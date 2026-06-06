@@ -24,6 +24,11 @@ export const useScrollPosition = <T extends HTMLElement>(
     element.addEventListener("scroll", handleScroll);
 
     return () => {
+      // Flush current scroll position synchronously before cancelling the
+      // throttle; otherwise a pending update dropped by cancel() would leave
+      // the atom with a stale (or initial 0) value and the next mount would
+      // restore to the wrong position.
+      setScrollPosition(element.scrollTop);
       handleScroll.cancel();
       element.removeEventListener("scroll", handleScroll);
     };
