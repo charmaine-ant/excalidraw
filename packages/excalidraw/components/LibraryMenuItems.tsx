@@ -77,7 +77,8 @@ export default function LibraryMenuItems({
 }) {
   const editorInterface = useEditorInterface();
   const libraryContainerRef = useRef<HTMLDivElement>(null);
-  const scrollPosition = useScrollPosition<HTMLDivElement>(libraryContainerRef);
+  const { scrollPosition, flushScrollPosition } =
+    useScrollPosition<HTMLDivElement>(libraryContainerRef);
 
   // This effect has to be called only on first render, therefore  `scrollPosition` isn't in the dependency array
   useEffect(() => {
@@ -238,10 +239,13 @@ export default function LibraryMenuItems({
   const onItemClick = useCallback(
     (id: LibraryItem["id"] | null) => {
       if (id) {
+        // Flush synchronously before insertion closes the sidebar (non-docked
+        // mode), so the atom has the correct value when the panel remounts.
+        flushScrollPosition();
         onInsertLibraryItems(getInsertedElements(id));
       }
     },
-    [getInsertedElements, onInsertLibraryItems],
+    [flushScrollPosition, getInsertedElements, onInsertLibraryItems],
   );
 
   const itemsRenderedPerBatch =

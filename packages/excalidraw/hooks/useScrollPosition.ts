@@ -1,5 +1,5 @@
 import throttle from "lodash.throttle";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 
 import { atom, useAtom } from "../editor-jotai";
 
@@ -9,6 +9,13 @@ export const useScrollPosition = <T extends HTMLElement>(
   elementRef: React.RefObject<T | null>,
 ) => {
   const [scrollPosition, setScrollPosition] = useAtom(scrollPositionAtom);
+
+  const flushScrollPosition = useCallback(() => {
+    const { current: element } = elementRef;
+    if (element) {
+      setScrollPosition(element.scrollTop);
+    }
+  }, [elementRef, setScrollPosition]);
 
   useEffect(() => {
     const { current: element } = elementRef;
@@ -29,5 +36,5 @@ export const useScrollPosition = <T extends HTMLElement>(
     };
   }, [elementRef, setScrollPosition]);
 
-  return scrollPosition;
+  return { scrollPosition, flushScrollPosition };
 };
