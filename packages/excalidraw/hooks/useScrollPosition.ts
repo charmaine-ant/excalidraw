@@ -24,6 +24,7 @@ export const useScrollPosition = <T extends HTMLElement>(
     element.addEventListener("scroll", handleScroll);
 
     return () => {
+      setScrollPosition(element.scrollTop);
       handleScroll.cancel();
       element.removeEventListener("scroll", handleScroll);
     };
