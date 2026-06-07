@@ -1,5 +1,5 @@
 import throttle from "lodash.throttle";
-import { useEffect } from "react";
+import { useCallback, useEffect } from "react";
 
 import { atom, useAtom } from "../editor-jotai";
 
@@ -29,5 +29,15 @@ export const useScrollPosition = <T extends HTMLElement>(
     };
   }, [elementRef, setScrollPosition]);
 
-  return scrollPosition;
+  // Bypass the throttle to immediately persist the current scroll position.
+  // Call this before any action that may cause a re-render or remount so the
+  // mount-restore effect has an up-to-date value.
+  const saveScrollPosition = useCallback(() => {
+    const { current: element } = elementRef;
+    if (element) {
+      setScrollPosition(element.scrollTop);
+    }
+  }, [elementRef, setScrollPosition]);
+
+  return { scrollPosition, saveScrollPosition };
 };

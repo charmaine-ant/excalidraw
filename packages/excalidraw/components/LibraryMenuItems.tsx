@@ -77,7 +77,8 @@ export default function LibraryMenuItems({
 }) {
   const editorInterface = useEditorInterface();
   const libraryContainerRef = useRef<HTMLDivElement>(null);
-  const scrollPosition = useScrollPosition<HTMLDivElement>(libraryContainerRef);
+  const { scrollPosition, saveScrollPosition } =
+    useScrollPosition<HTMLDivElement>(libraryContainerRef);
 
   // This effect has to be called only on first render, therefore  `scrollPosition` isn't in the dependency array
   useEffect(() => {
@@ -238,10 +239,19 @@ export default function LibraryMenuItems({
   const onItemClick = useCallback(
     (id: LibraryItem["id"] | null) => {
       if (id) {
+        // Flush scroll position to the atom immediately so the mount-restore
+        // effect has the correct value if the component unmounts/remounts.
+        saveScrollPosition();
+        // Capture the raw value for the post-render restore path (handles
+        // stay-mounted re-renders where the layout shift resets scrollTop).
+        const scrollTop = libraryContainerRef.current?.scrollTop ?? 0;
         onInsertLibraryItems(getInsertedElements(id));
+        nextAnimationFrame(() => {
+          libraryContainerRef.current?.scrollTo(0, scrollTop);
+        });
       }
     },
-    [getInsertedElements, onInsertLibraryItems],
+    [getInsertedElements, onInsertLibraryItems, saveScrollPosition],
   );
 
   const itemsRenderedPerBatch =
