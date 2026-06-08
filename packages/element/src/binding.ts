@@ -1487,6 +1487,16 @@ const snapToMid = (
   const center = elementCenterPoint(bindTarget, elementsMap, -0.1, -0.1);
   const nonRotated = pointRotateRads(p, center, -angle as Radians);
 
+  // Quantize to integer scene units so that sub-pixel pointer oscillations at
+  // high zoom levels (e.g. trackpad micro-deltas at 400%+) cannot cause the
+  // snap zone to flicker between adjacent edges. Zone thresholds are at least
+  // 5 scene units wide, so ±0.5-unit rounding has no perceptible effect on
+  // where a zone boundary is perceived to lie.
+  const stablePoint: GlobalPoint = [
+    Math.round(nonRotated[0]),
+    Math.round(nonRotated[1]),
+  ] as GlobalPoint;
+
   const bindingGap = getBindingGap(bindTarget, arrowElement);
 
   // snap-to-center point is adaptive to element size, but we don't want to go
@@ -1495,14 +1505,14 @@ const snapToMid = (
   const horizontalThreshold = clamp(tolerance * width, 5, 80);
 
   // Too close to the center makes it hard to resolve direction precisely
-  if (pointDistance(center, nonRotated) < bindingGap) {
+  if (pointDistance(center, stablePoint) < bindingGap) {
     return p;
   }
 
   if (
-    nonRotated[0] <= x + width / 2 &&
-    nonRotated[1] > center[1] - verticalThreshold &&
-    nonRotated[1] < center[1] + verticalThreshold
+    stablePoint[0] <= x + width / 2 &&
+    stablePoint[1] > center[1] - verticalThreshold &&
+    stablePoint[1] < center[1] + verticalThreshold
   ) {
     // LEFT
     return pointRotateRads<GlobalPoint>(
@@ -1511,16 +1521,16 @@ const snapToMid = (
       angle,
     );
   } else if (
-    nonRotated[1] <= y + height / 2 &&
-    nonRotated[0] > center[0] - horizontalThreshold &&
-    nonRotated[0] < center[0] + horizontalThreshold
+    stablePoint[1] <= y + height / 2 &&
+    stablePoint[0] > center[0] - horizontalThreshold &&
+    stablePoint[0] < center[0] + horizontalThreshold
   ) {
     // TOP
     return pointRotateRads(pointFrom(center[0], y - bindingGap), center, angle);
   } else if (
-    nonRotated[0] >= x + width / 2 &&
-    nonRotated[1] > center[1] - verticalThreshold &&
-    nonRotated[1] < center[1] + verticalThreshold
+    stablePoint[0] >= x + width / 2 &&
+    stablePoint[1] > center[1] - verticalThreshold &&
+    stablePoint[1] < center[1] + verticalThreshold
   ) {
     // RIGHT
     return pointRotateRads(
@@ -1529,9 +1539,9 @@ const snapToMid = (
       angle,
     );
   } else if (
-    nonRotated[1] >= y + height / 2 &&
-    nonRotated[0] > center[0] - horizontalThreshold &&
-    nonRotated[0] < center[0] + horizontalThreshold
+    stablePoint[1] >= y + height / 2 &&
+    stablePoint[0] > center[0] - horizontalThreshold &&
+    stablePoint[0] < center[0] + horizontalThreshold
   ) {
     // DOWN
     return pointRotateRads(
@@ -1559,25 +1569,25 @@ const snapToMid = (
     );
 
     if (
-      pointDistance(topLeft, nonRotated) <
+      pointDistance(topLeft, stablePoint) <
       Math.max(horizontalThreshold, verticalThreshold)
     ) {
       return pointRotateRads(topLeft, center, angle);
     }
     if (
-      pointDistance(topRight, nonRotated) <
+      pointDistance(topRight, stablePoint) <
       Math.max(horizontalThreshold, verticalThreshold)
     ) {
       return pointRotateRads(topRight, center, angle);
     }
     if (
-      pointDistance(bottomLeft, nonRotated) <
+      pointDistance(bottomLeft, stablePoint) <
       Math.max(horizontalThreshold, verticalThreshold)
     ) {
       return pointRotateRads(bottomLeft, center, angle);
     }
     if (
-      pointDistance(bottomRight, nonRotated) <
+      pointDistance(bottomRight, stablePoint) <
       Math.max(horizontalThreshold, verticalThreshold)
     ) {
       return pointRotateRads(bottomRight, center, angle);
