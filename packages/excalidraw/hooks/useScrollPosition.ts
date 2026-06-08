@@ -24,6 +24,10 @@ export const useScrollPosition = <T extends HTMLElement>(
     element.addEventListener("scroll", handleScroll);
 
     return () => {
+      // Persist the final scroll position before the throttled handler is
+      // cancelled, so that remounting (e.g. after the sidebar closes on
+      // library item insertion) restores the correct position.
+      setScrollPosition(element.scrollTop);
       handleScroll.cancel();
       element.removeEventListener("scroll", handleScroll);
     };
