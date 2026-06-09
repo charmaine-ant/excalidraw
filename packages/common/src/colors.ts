@@ -165,16 +165,16 @@ export type ColorPalette = typeof COLOR_PALETTE;
 export type ColorPickerColor = keyof typeof COLOR_PALETTE;
 
 const COMMON_ELEMENT_SHADES = pick(COLOR_PALETTE, [
-  "cyan",
   "blue",
-  "violet",
+  "cyan",
   "grape",
-  "pink",
   "green",
-  "teal",
-  "yellow",
   "orange",
+  "pink",
   "red",
+  "teal",
+  "violet",
+  "yellow",
 ]);
 
 // quick picks defaults
@@ -183,18 +183,18 @@ const COMMON_ELEMENT_SHADES = pick(COLOR_PALETTE, [
 // ORDER matters for positioning in quick picker
 export const DEFAULT_ELEMENT_STROKE_PICKS = [
   COLOR_PALETTE.black,
-  COLOR_PALETTE.red[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
-  COLOR_PALETTE.green[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
   COLOR_PALETTE.blue[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
+  COLOR_PALETTE.green[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
+  COLOR_PALETTE.red[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
   COLOR_PALETTE.yellow[DEFAULT_ELEMENT_STROKE_COLOR_INDEX],
 ] as ColorTuple;
 
 // ORDER matters for positioning in quick picker
 export const DEFAULT_ELEMENT_BACKGROUND_PICKS = [
   COLOR_PALETTE.transparent,
-  COLOR_PALETTE.red[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX],
-  COLOR_PALETTE.green[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX],
   COLOR_PALETTE.blue[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX],
+  COLOR_PALETTE.green[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX],
+  COLOR_PALETTE.red[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX],
   COLOR_PALETTE.yellow[DEFAULT_ELEMENT_BACKGROUND_COLOR_INDEX],
 ] as ColorTuple;
 
@@ -243,18 +243,18 @@ export const DEFAULT_ELEMENT_BACKGROUND_COLOR_PALETTE = {
 export const getAllColorsSpecificShade = (index: 0 | 1 | 2 | 3 | 4) =>
   [
     // 2nd row
-    COLOR_PALETTE.cyan[index],
     COLOR_PALETTE.blue[index],
-    COLOR_PALETTE.violet[index],
+    COLOR_PALETTE.cyan[index],
     COLOR_PALETTE.grape[index],
-    COLOR_PALETTE.pink[index],
+    COLOR_PALETTE.green[index],
+    COLOR_PALETTE.orange[index],
 
     // 3rd row
-    COLOR_PALETTE.green[index],
-    COLOR_PALETTE.teal[index],
-    COLOR_PALETTE.yellow[index],
-    COLOR_PALETTE.orange[index],
+    COLOR_PALETTE.pink[index],
     COLOR_PALETTE.red[index],
+    COLOR_PALETTE.teal[index],
+    COLOR_PALETTE.violet[index],
+    COLOR_PALETTE.yellow[index],
   ] as const;
 
 // -----------------------------------------------------------------------------
