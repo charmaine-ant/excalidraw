@@ -13,6 +13,7 @@ import { isFrameLikeElement } from "@excalidraw/element";
 import { getElementsInGroup } from "@excalidraw/element";
 
 import {
+  orderByFractionalIndex,
   syncInvalidIndices,
   syncMovedIndices,
   validateFractionalIndices,
@@ -274,7 +275,6 @@ export class Scene {
       skipValidation?: true;
     },
   ) {
-    // we do trust the insertion order on the map, though maybe we shouldn't and should prefer order defined by fractional indices
     const _nextElements = toArray(nextElements);
     const nextFrameLikes: ExcalidrawFrameLikeElement[] = [];
 
@@ -282,7 +282,13 @@ export class Scene {
       validateIndicesThrottled(_nextElements);
     }
 
-    this.elements = syncInvalidIndices(_nextElements);
+    // Sort by fractional index first so syncInvalidIndices respects stored z-order
+    // rather than trusting the array insertion order, which can differ after undo/redo.
+    this.elements = syncInvalidIndices(
+      orderByFractionalIndex(
+        [..._nextElements] as OrderedExcalidrawElement[],
+      ),
+    );
     this.elementsMap.clear();
     this.elements.forEach((element) => {
       if (isFrameLikeElement(element)) {
